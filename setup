@@ -214,6 +214,23 @@ install_pwndbg() {
     rm "$path"
 }
 
+install_ilspy() {
+    local url path
+
+    path=/tmp/ilspy_amd64.deb
+
+    url=$(curl --silent https://api.github.com/repos/icsharpcode/ILSpy/releases/latest \
+        | jq --raw-output '.assets[]
+        | select(.name | test ("amd64.deb$"))
+        | .browser_download_url')
+
+    $CURL_FILE "$path" "$url"
+
+    sudo apt install --yes "$path"
+
+    rm "$path"
+}
+
 install_optional_software() {
     case "$MACHINE" in
         pi)
@@ -229,6 +246,7 @@ install_optional_software() {
             install_zellij
             install_deskflow
             install_pwndbg
+            install_ilspy
             ;;
     esac
 }
