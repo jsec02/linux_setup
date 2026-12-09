@@ -302,8 +302,11 @@ run_linksync() {
     "$HOME/bash/scripts/linksync"
 }
 
-create_restic_repo() {
-    restic init --repo "$HOME/restic"
+create_restic_repos() {
+    # env -u unsets RESTIC_PASSWORD for this one command so restic prompts for a
+    # new password instead of reusing the one exported by prompt_for_secrets
+    env -u RESTIC_PASSWORD restic init --repo "$HOME/restic_trusted"
+    env -u RESTIC_PASSWORD restic init --repo "$HOME/restic_kali"
 }
 
 setup_metasploit() {
