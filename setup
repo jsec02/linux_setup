@@ -302,11 +302,31 @@ run_linksync() {
     "$HOME/bash/scripts/linksync"
 }
 
-create_restic_repos() {
-    # env -u unsets RESTIC_PASSWORD for this one command so restic prompts for a
+create_restic_repo() {
+    env restic init --repo "$HOME/restic_trusted"
+}
+
+setup_restic_kali_user() {
+    # restic_kali is a user on pi that is scoped to manage the restic_kali
+    # restic repository which holds kali configuration
+    # A separate user and repository are necessary because kali
+    # day-to-day operations are higher risk than that of wsl and pi
+
+    sudo adduser --disabled-password restic_kali
+    sudo install --directory /home/restic_kali/.ssh --owner=restic_kali --group=restic_kali --mode=700
+    sudo install /dev/null /home/restic_kali/.ssh/authorized_keys --owner=restic_kali --group=restic_kali --mode=600
+
+    # Write the restic_kali.pub key from kali into the restic_kali users authorized_keys file
+    # Use restrict to disable shell and port forwarding
+    # Set command to internal-sftp restricting the key to SFTP operations
+    printf 'restrict,command="internal-sftp" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJCTmB+rtlQcyp0mozO+SS6HjgIK306xs1/t4fh++7wO master@kali' \
+        | sudo tee /home/restic_kali/.ssh/authorized_keys >/dev/null
+
+    # env --unset unsets RESTIC_PASSWORD for this one command so restic prompts for a
     # new password instead of reusing the one exported by prompt_for_secrets
-    env -u RESTIC_PASSWORD restic init --repo "$HOME/restic_trusted"
-    env -u RESTIC_PASSWORD restic init --repo "$HOME/restic_kali"
+    # which is needed because restic_kali should have a different password
+    sudo env --unset=RESTIC_PASSWORD restic init --repo "/home/restic_kali/restic_kali"
+    sudo chown --recursive restic_kali:restic_kali /home/restic_kali/restic_kali
 }
 
 setup_metasploit() {
@@ -485,6 +505,7 @@ setup_pi() {
     restore_from_restic
     run_linksync
     create_restic_repo
+    setup_restic_kali_user
     setup_dashboard
     setup_tldr
     setup_uv
