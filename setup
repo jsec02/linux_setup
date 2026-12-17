@@ -245,7 +245,8 @@ install_nerdfonts() {
 }
 
 install_codex() {
-    $CURL_FILE "/tmp/install_codex.sh" https://chatgpt.com/codex/install.sh
+    $CURL_FILE "/tmp/install_codex.sh" \
+        https://chatgpt.com/codex/install.sh
 
     chmod 744 "/tmp/install_codex.sh"
 
@@ -254,10 +255,22 @@ install_codex() {
     rm "/tmp/install_codex.sh"
 }
 
+install_opencode() {
+    $CURL_FILE "/tmp/install_opencode.sh" \
+        https://opencode.ai/v2/install
+
+    chmod 744 "/tmp/install_opencode.sh"
+
+    "/tmp/install_opencode.sh"
+
+    rm "/tmp/install_opencode.sh"
+}
+
 install_optional_software() {
     case "$MACHINE" in
         wsl)
             install_codex
+            install_opencode
             ;;
         pi)
             install_atuin
