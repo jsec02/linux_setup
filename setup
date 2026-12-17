@@ -231,8 +231,34 @@ install_ilspy() {
     rm "$path"
 }
 
+install_nerdfonts() {
+    # Only Kali desktop needs this, since its terminal renders fonts locally.
+    # SSH sessions from Windows Terminal use the fonts installed on Windows.
+    $CURL_FILE "/tmp/install_nerdfonts.sh" \
+        https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/install.sh
+
+    chmod 744 "/tmp/install_nerdfonts.sh"
+
+    "/tmp/install_nerdfonts.sh" install JetBrainsMono
+
+    rm "/tmp/install_nerdfonts.sh"
+}
+
+install_codex() {
+    $CURL_FILE "/tmp/install_codex.sh" https://chatgpt.com/codex/install.sh
+
+    chmod 744 "/tmp/install_codex.sh"
+
+    "/tmp/install_codex.sh"
+
+    rm "/tmp/install_codex.sh"
+}
+
 install_optional_software() {
     case "$MACHINE" in
+        wsl)
+            install_codex
+            ;;
         pi)
             install_atuin
             install_neovim
@@ -247,17 +273,9 @@ install_optional_software() {
             install_deskflow
             install_pwndbg
             install_ilspy
+            install_nerdfonts
             ;;
     esac
-}
-
-install_nerdfonts() {
-    # Only Kali desktop needs this, since its terminal renders fonts locally.
-    # SSH sessions from Windows Terminal use the fonts installed on Windows.
-    $CURL_FILE "/tmp/install_nerdfonts.sh" \
-        https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/install.sh
-    chmod 744 "/tmp/install_nerdfonts.sh"
-    "/tmp/install_nerdfonts.sh" install JetBrainsMono
 }
 
 prompt_for_secrets() {
@@ -530,7 +548,6 @@ setup_kali() {
     bootstrap_parsers
     install_packages
     install_optional_software
-    install_nerdfonts
     prompt_for_secrets
     restore_from_restic
     run_linksync
